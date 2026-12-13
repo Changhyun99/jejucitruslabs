@@ -428,6 +428,11 @@ if(window.wcs) {
                 <label for="message">문의 내용 *</label>
                 <textarea id="message" name="message" placeholder="문의하실 내용을 자세히 적어주세요." required></textarea>
             </div>
+            <div class="hp-field" aria-hidden="true">
+                <label for="hp-website">Website</label>
+                <input type="text" id="hp-website" name="website" tabindex="-1" autocomplete="off">
+            </div>
+            <div class="recaptcha-slot js-recaptcha" id="recaptcha-slot"></div>
             <button type="submit" class="btn-submit" id="submitBtn">
                 <i class="fas fa-paper-plane"></i>&nbsp; 문의 보내기
             </button>

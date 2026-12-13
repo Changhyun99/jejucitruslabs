@@ -277,6 +277,11 @@
                 <label for="ing-message">Message *</label>
                 <textarea id="ing-message" name="message" placeholder="Please describe the ingredients, quantity, and purpose you need in detail." required></textarea>
             </div>
+            <div class="hp-field" aria-hidden="true">
+                <label for="hp-website">Website</label>
+                <input type="text" id="hp-website" name="website" tabindex="-1" autocomplete="off">
+            </div>
+            <div class="recaptcha-slot js-recaptcha" id="recaptcha-slot"></div>
             <button type="submit" class="btn-submit" id="ingSubmitBtn">
                 <i class="fas fa-paper-plane"></i>&nbsp; Send Ingredient Inquiry
             </button>
@@ -303,13 +308,12 @@
 
 <script src="/js/main.js"></script>
 <script>
-emailjs.init('9steJcJ9cyX1IeWlV');
-
 function sendIngredientEmail(e) {
     e.preventDefault();
     const btn = document.getElementById('ingSubmitBtn');
     const status = document.getElementById('ingFormStatus');
     const form = document.getElementById('ingredientForm');
+    const successText = 'Your inquiry has been sent successfully!';
 
     const checked = document.querySelectorAll('input[name="ingredients"]:checked');
     const ingredientList = Array.from(checked).map(cb => cb.value).join(', ');
@@ -324,6 +328,8 @@ function sendIngredientEmail(e) {
     }
     hiddenInput.value = ingredientList || 'None selected';
 
+    if (!beginInquirySubmit(form, status, successText)) return;
+
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>&nbsp; Sending...';
     status.textContent = '';
@@ -331,7 +337,7 @@ function sendIngredientEmail(e) {
 
     emailjs.sendForm('service_ssl93lf', 'template_dseilj5', form)
         .then(function() {
-            status.textContent = 'Your inquiry has been sent successfully!';
+            status.textContent = successText;
             status.className = 'form-status success';
             form.reset();
         })
@@ -340,6 +346,7 @@ function sendIngredientEmail(e) {
             status.className = 'form-status error';
         })
         .finally(function() {
+            finishInquirySubmit(form);
             btn.disabled = false;
             btn.innerHTML = '<i class="fas fa-paper-plane"></i>&nbsp; Send Ingredient Inquiry';
         });
