@@ -281,6 +281,11 @@
                 <label for="ing-message">문의 내용 *</label>
                 <textarea id="ing-message" name="message" placeholder="필요한 원료, 수량, 용도 등을 자세히 적어주세요." required></textarea>
             </div>
+            <div class="hp-field" aria-hidden="true">
+                <label for="hp-website">Website</label>
+                <input type="text" id="hp-website" name="website" tabindex="-1" autocomplete="off">
+            </div>
+            <div class="recaptcha-slot js-recaptcha" id="recaptcha-slot"></div>
             <button type="submit" class="btn-submit" id="ingSubmitBtn">
                 <i class="fas fa-paper-plane"></i>&nbsp; 원료 문의 보내기
             </button>
@@ -307,12 +312,12 @@
 
 <script src="js/main.js"></script>
 <script>
-emailjs.init('9steJcJ9cyX1IeWlV');
-
 function sendIngredientEmail(e) {
     e.preventDefault();
     const btn = document.getElementById('ingSubmitBtn');
     const status = document.getElementById('ingFormStatus');
+    const form = document.getElementById('ingredientForm');
+    const successText = '문의가 성공적으로 전송되었습니다!';
 
     const checked = document.querySelectorAll('input[name="ingredients"]:checked');
     const ingredientList = Array.from(checked).map(cb => cb.value).join(', ');
@@ -323,26 +328,29 @@ function sendIngredientEmail(e) {
         hiddenInput.type = 'hidden';
         hiddenInput.name = 'selected_ingredients';
         hiddenInput.id = 'ing-selected';
-        document.getElementById('ingredientForm').appendChild(hiddenInput);
+        form.appendChild(hiddenInput);
     }
     hiddenInput.value = ingredientList || '선택 없음';
+
+    if (!beginInquirySubmit(form, status, successText)) return;
 
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>&nbsp; 전송 중...';
     status.textContent = '';
     status.className = 'form-status';
 
-    emailjs.sendForm('service_ssl93lf', 'template_dseilj5', '#ingredientForm')
+    emailjs.sendForm('service_ssl93lf', 'template_dseilj5', form)
         .then(function() {
-            status.textContent = '문의가 성공적으로 전송되었습니다!';
+            status.textContent = successText;
             status.className = 'form-status success';
-            document.getElementById('ingredientForm').reset();
+            form.reset();
         })
         .catch(function(error) {
             status.textContent = '전송에 실패했습니다. 이메일로 직접 문의해주세요.';
             status.className = 'form-status error';
         })
         .finally(function() {
+            finishInquirySubmit(form);
             btn.disabled = false;
             btn.innerHTML = '<i class="fas fa-paper-plane"></i>&nbsp; 원료 문의 보내기';
         });
